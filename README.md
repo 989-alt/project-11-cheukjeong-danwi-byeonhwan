@@ -12,7 +12,7 @@
 `index.html` 만 있으면 끝납니다. 외부 CDN 의존이 0개라 정적 호스팅 어디서나 그대로 동작합니다.
 
 ### 1) 공개 데모 (GitHub Pages)
-<!-- PAGES_URL -->
+👉 **<https://989-alt.github.io/project-11-cheukjeong-danwi-byeonhwan/>**
 
 ### 2) 로컬에서 띄우기
 ```bash
