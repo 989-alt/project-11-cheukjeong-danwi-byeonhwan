@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>측정 단위 변환 트레이너 · Day 11</title>
+  <meta name="description" content="초3~6학년 단위 변환 5분 드릴. 길이·무게·들이·시간." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app" id="app" data-view="setup">
+
+    <header class="topbar" role="banner">
+      <div class="wordmark">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="wordmark__text">측정 단위 변환 트레이너</span>
+      </div>
+      <nav class="topbar__nav" aria-label="앱 액션">
+        <button type="button" id="btn-print" class="btn btn--secondary" data-action="print">학습지 인쇄</button>
+      </nav>
+    </header>
+
+    <main class="main" id="main">
+
+      <!-- ───────── Setup View ───────── -->
+      <section class="view view--setup" data-view-id="setup" aria-labelledby="setup-title">
+        <div class="card card--setup">
+          <h1 id="setup-title" class="display">5분 드릴을 시작합니다</h1>
+          <p class="subhead">단위 변환 단원 직후 사용하기 좋습니다. 학생 점수는 저장되지 않습니다.</p>
+
+          <fieldset class="field">
+            <legend class="field__legend">카테고리</legend>
+            <div class="radio-grid" role="radiogroup" aria-label="카테고리 선택">
+              <button type="button" class="radio-card" role="radio" aria-checked="true" data-category="length">
+                <span class="radio-card__title">길이</span>
+                <span class="radio-card__meta">mm · cm · m · km</span>
+              </button>
+              <button type="button" class="radio-card" role="radio" aria-checked="false" data-category="mass">
+                <span class="radio-card__title">무게</span>
+                <span class="radio-card__meta">g · kg · t</span>
+              </button>
+              <button type="button" class="radio-card" role="radio" aria-checked="false" data-category="volume">
+                <span class="radio-card__title">들이</span>
+                <span class="radio-card__meta">mL · L</span>
+              </button>
+              <button type="button" class="radio-card" role="radio" aria-checked="false" data-category="time">
+                <span class="radio-card__title">시간</span>
+                <span class="radio-card__meta">초 · 분 · 시</span>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__legend">난이도</legend>
+            <div class="pills" role="radiogroup" aria-label="난이도 선택">
+              <button type="button" class="pill" role="radio" aria-checked="false" data-difficulty="easy">쉬움</button>
+              <button type="button" class="pill is-selected" role="radio" aria-checked="true" data-difficulty="normal">보통</button>
+              <button type="button" class="pill" role="radio" aria-checked="false" data-difficulty="hard">도전</button>
+            </div>
+            <p class="field__hint" id="diff-hint">보통: 두 단계 변환, 정수 결과.</p>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__legend">문항 수</legend>
+            <div class="segmented" role="radiogroup" aria-label="문항 수 선택">
+              <button type="button" class="seg" role="radio" aria-checked="false" data-count="5">5</button>
+              <button type="button" class="seg is-selected" role="radio" aria-checked="true" data-count="10">10</button>
+              <button type="button" class="seg" role="radio" aria-checked="false" data-count="20">20</button>
+            </div>
+          </fieldset>
+
+          <div class="cta-row">
+            <button type="button" class="btn btn--primary btn--lg" id="btn-start">시작</button>
+            <span class="kbd-hint" aria-hidden="true">Enter로 시작</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── Drill View ───────── -->
+      <section class="view view--drill" data-view-id="drill" aria-labelledby="drill-title" hidden>
+        <div class="drill-bar" role="status" aria-live="polite">
+          <span class="drill-bar__progress"><span id="progress-text">0/0</span></span>
+          <span class="drill-bar__score" aria-label="현재 점수">
+            <span class="score-chip score-chip--ok"><span aria-hidden="true">●</span> <span id="score-ok">0</span></span>
+            <span class="score-chip score-chip--ng"><span aria-hidden="true">●</span> <span id="score-ng">0</span></span>
+          </span>
+          <span class="drill-bar__time" aria-label="경과 시간"><span id="time-text">00:00</span></span>
+        </div>
+
+        <h2 id="drill-title" class="visually-hidden">문항</h2>
+
+        <div class="card card--drill" id="card-question">
+          <span class="chip" id="cat-chip">길이</span>
+          <div class="equation" id="equation" aria-live="polite">
+            <span class="equation__left" id="eq-left">7 km</span>
+            <span class="equation__eq" aria-hidden="true">=</span>
+            <label class="equation__input-wrap" for="answer">
+              <input id="answer"
+                     type="text"
+                     inputmode="decimal"
+                     autocomplete="off"
+                     spellcheck="false"
+                     enterkeyhint="next"
+                     aria-label="답 입력" />
+            </label>
+            <span class="equation__right" id="eq-right">m</span>
+          </div>
+
+          <div class="feedback" id="feedback" data-state="idle" aria-live="polite">
+            <span class="feedback__icon" aria-hidden="true"></span>
+            <span class="feedback__text"></span>
+          </div>
+
+          <div class="slider-wrap" id="slider-wrap" hidden>
+            <p class="slider-wrap__title">단위 변환표</p>
+            <svg id="conv-slider" viewBox="0 0 600 140" role="img" aria-label="단위 변환표">
+              <!-- runtime fills -->
+            </svg>
+          </div>
+
+          <div class="drill-actions">
+            <button type="button" class="btn btn--tertiary" id="btn-skip">건너뛰기</button>
+            <span class="kbd-hint">Enter 제출 · Esc 중단</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── Result View ───────── -->
+      <section class="view view--result" data-view-id="result" aria-labelledby="result-title" hidden>
+        <div class="card card--result">
+          <p class="eyebrow">라운드 결과</p>
+          <h2 id="result-title" class="display"><span id="result-score">0 / 0</span></h2>
+          <dl class="result-stats">
+            <div class="result-stat">
+              <dt>평균 풀이 시간</dt>
+              <dd id="result-avg">—</dd>
+            </div>
+            <div class="result-stat">
+              <dt>가장 자주 틀린 변환</dt>
+              <dd id="result-weak">없음</dd>
+            </div>
+          </dl>
+          <div class="cta-row">
+            <button type="button" class="btn btn--primary" id="btn-replay-wrong" hidden>오답 다시 풀기</button>
+            <button type="button" class="btn btn--secondary" id="btn-same-again">같은 설정으로</button>
+            <button type="button" class="btn btn--tertiary" id="btn-new-settings">다른 설정으로</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer" role="contentinfo">
+      <p>학생 정보는 저장·전송되지 않습니다. 새로고침 시 모든 데이터가 사라집니다.</p>
+    </footer>
+
+  </div>
+
+  <!-- ───────── Print Sheet (인쇄용) ───────── -->
+  <section class="print-sheet" id="print-sheet" hidden aria-hidden="true">
+    <header class="print-sheet__header">
+      <h1 class="print-sheet__title">측정 단위 변환 학습지</h1>
+      <div class="print-sheet__meta">
+        <span>이름 ___________</span>
+        <span>날짜 ___________</span>
+        <span>점수 ____ / <span id="print-total">10</span></span>
+      </div>
+    </header>
+    <ol class="print-sheet__list" id="print-list"></ol>
+    <section class="print-sheet__answers" id="print-answers" hidden>
+      <h2>정답</h2>
+      <ol id="print-answer-list"></ol>
+    </section>
+  </section>
+
+  <!-- ───────── Print dialog ───────── -->
+  <div class="modal" id="print-modal" role="dialog" aria-labelledby="print-modal-title" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-action="close-print"></div>
+    <div class="modal__panel">
+      <h2 id="print-modal-title" class="modal__title">학습지 인쇄 설정</h2>
+
+      <fieldset class="field">
+        <legend class="field__legend">카테고리</legend>
+        <div class="pills" role="radiogroup" aria-label="인쇄 카테고리">
+          <button type="button" class="pill is-selected" role="radio" aria-checked="true" data-print-category="length">길이</button>
+          <button type="button" class="pill" role="radio" aria-checked="false" data-print-category="mass">무게</button>
+          <button type="button" class="pill" role="radio" aria-checked="false" data-print-category="volume">들이</button>
+          <button type="button" class="pill" role="radio" aria-checked="false" data-print-category="time">시간</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="field__legend">난이도</legend>
+        <div class="pills" role="radiogroup" aria-label="인쇄 난이도">
+          <button type="button" class="pill" role="radio" aria-checked="false" data-print-difficulty="easy">쉬움</button>
+          <button type="button" class="pill is-selected" role="radio" aria-checked="true" data-print-difficulty="normal">보통</button>
+          <button type="button" class="pill" role="radio" aria-checked="false" data-print-difficulty="hard">도전</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="field__legend">문항 수</legend>
+        <div class="segmented" role="radiogroup" aria-label="인쇄 문항 수">
+          <button type="button" class="seg is-selected" role="radio" aria-checked="true" data-print-count="10">10</button>
+          <button type="button" class="seg" role="radio" aria-checked="false" data-print-count="20">20</button>
+        </div>
+      </fieldset>
+
+      <label class="check">
+        <input type="checkbox" id="chk-answers" />
+        <span>정답표 함께 인쇄</span>
+      </label>
+
+      <div class="cta-row">
+        <button type="button" class="btn btn--primary" id="btn-do-print">인쇄</button>
+        <button type="button" class="btn btn--tertiary" data-action="close-print">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
